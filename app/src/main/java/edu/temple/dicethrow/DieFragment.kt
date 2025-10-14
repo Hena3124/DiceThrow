@@ -12,12 +12,24 @@ class DieFragment : Fragment() {
 
     val DIESIDE = "sidenumber"
 
+    var ROLLEDNUMBERKEY = "rollednumber"
+
     lateinit var dieTextView: TextView
 
     var dieSides: Int = 6
 
+    var rolledNumber = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+
+        savedInstanceState?.let {
+            it.getInt(ROLLEDNUMBERKEY).run {
+                rolledNumber = this
+            }
+        }
+
         arguments?.let {
             it.getInt(DIESIDE).run {
                 dieSides = this
@@ -37,16 +49,27 @@ class DieFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        throwDie()
-        view.setOnClickListener{
-            throwDie()
-        }
+        if (rolledNumber == 0)
+            rollDie()
+        else
+            updateView(rolledNumber)
     }
 
-    fun throwDie() {
-        dieTextView.text = (Random.nextInt(dieSides) + 1).toString()
+    fun rollDie() {
+        rolledNumber = (Random.nextInt(dieSides) + 1)
+        dieTextView.text = rolledNumber.toString()
+        updateView(rolledNumber)
     }
 
+
+    private fun updateView(value: Int) {
+        dieTextView.text = rolledNumber.toString()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(ROLLEDNUMBERKEY, rolledNumber)
+    }
 
     companion object {
         fun newInstance(sides: Int) = DieFragment().apply {
